@@ -19,9 +19,9 @@
 - **WebGL.** Строку `UNMASKED_VENDOR_WEBGL` и `UNMASKED_RENDERER_WEBGL` подменяют легко, весь стек — нет: расширения, лимиты, точность шейдеров и вывод рендера остаются от реального GPU (см. [§3](../2-surface/03-webgl-webgpu.md)).
 - **Шрифты.** Набор — свойство ОС. Список можно подменить, но `measureText` и отрисовка останутся от реальных шрифтов машины (см. [§5](../2-surface/05-fonts.md)).
 - **Аудио.** Лучше не трогать: аудио-хеш чувствителен к железу, шум ломает стабильность и спорит с `sampleRate` и числом каналов (см. [§4](../2-surface/04-audio.md)).
-- **Экран.** Согласовывать нужно окно, а не только `screen`: `innerWidth` меньше `outerWidth`, `outerWidth` не больше `screen.availWidth`, `dpr` подтверждается медиазапросами (см. [§6](../2-surface/06-screen-input.md)).
+- **Экран.** Согласовывать нужно окно, а не только `screen`: `innerWidth` меньше `outerWidth`, `outerWidth` не больше `screen.width`, `dpr` подтверждается медиазапросами (см. [§6](../2-surface/06-screen-input.md)).
 - **UA-CH.** Заголовки и JS — две разные поверхности. Правка `Sec-CH-UA` в прокси не меняет `navigator.userAgentData`, и наоборот; расхождение между ними — самая частая ложь (см. [§1](../2-surface/01-navigator-ua-ch.md)).
-- **Таймзона и локаль.** Меняются целиком и вместе с городом: `Intl` timezone, `getTimezoneOffset`, `Date`, `languages`, `Accept-Language`. Часовой пояс без смены IP-геолокации — «невозможное путешествие» (см. [§16](../5-gaps/16-network-bridge.md)).
+- **Часовой пояс и локаль.** Меняются целиком и вместе с городом: `Intl` timezone, `getTimezoneOffset`, `Date`, `languages`, `Accept-Language`. Часовой пояс без смены IP-геолокации — «невозможное путешествие» (см. [§16](../5-gaps/16-network-bridge.md)).
 
 ## Главный принцип
 

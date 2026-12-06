@@ -4,6 +4,8 @@
 
 Всё, что описано в [§11](../../docs/4-checks/11-stands.md), получено здесь. Одна машина, один браузер (Chrome `158.0.8127.108`), разные утверждения о ней.
 
+Спуферы здесь — измерительные инструменты, а не рекомендация: их задача — показать, что остаётся неподделанным, а не сделать профиль невидимым.
+
 ## Файлы
 
 | Файл | Что делает |
@@ -44,8 +46,9 @@ node collect.mjs --port 9445 --name spoofed --runs 2 --spoof spoof.js --ua windo
 node collect.mjs --port 9445 --name macos  --runs 2 --spoof spoof-macos.js  --out raw/macos.json
 node collect.mjs --port 9445 --name mobile --runs 2 --spoof spoof-mobile.js --out raw/mobile.json
 
-# 2. Свести в таблицу
-node compare.mjs raw/good.json raw/headless.json raw/spoofed.json
+# 2. Свести в таблицы
+node compare.mjs raw/good.json raw/headless.json raw/spoofed.json --out raw/summary-main.md
+node compare.mjs raw/good.json raw/macos.json raw/mobile.json --out raw/summary-extra.md
 
 # 3. Снять «паспорт» и страницы-сканеры
 node passport.mjs --port 9444 --stand good --out shots/passport-good.png
@@ -68,7 +71,7 @@ node capture-pages.mjs --port 9445 --stand bad --spoof spoof-macos.js --out shot
 | WebGPU | `adapter.info`, `limits`, `features`, `wgslLanguageFeatures` |
 | Аудио | `OfflineAudioContext` (осциллятор + компрессор) → хеш Float32-буфера; `AudioContext` (`sampleRate`, `baseLatency`, `maxChannelCount`) |
 | Шрифты | 75 кандидатов, измерение `measureText` с фильтром метрических алиасов, хеш набора; `document.fonts.check()` — как заведомо ненадёжный второй способ |
-| Окружение | `Intl` (таймзона, локаль, форматы), голоса `speechSynthesis`, `mediaDevices`, `storage.estimate`, права |
+| Окружение | `Intl` (часовой пояс, локаль, форматы), голоса `speechSynthesis`, `mediaDevices`, `storage.estimate`, права |
 | Следы подмены | `Function.prototype.toString` для 11 нативных функций, `window.chrome`, `cdc`-ключи, `Error.stack`, `eval.toString().length`, `Notification.permission` |
 
 ## Почему такой набор

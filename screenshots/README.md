@@ -18,7 +18,7 @@ screenshots/
     passport.png      5 проваленных проверок из 9
     canvas.png        signature другой (шум в getImageData)
     webgl.png         подменённый Apple M3 при реальном AMD
-    clienthints.png   HTTP User-Agent = HeadlessChrome, JS-UA = Mac
+    clienthints.png   HTTP User-Agent = HeadlessChrome при UA-CH Windows
     creepjs.png       67% headless, worker отдаёт HeadlessChrome
   mobile/       пример «мобильного» профиля на десктопе
     passport.png      390×844 и iPhone-UA при десктопном окне и windows-шрифтах
@@ -40,7 +40,7 @@ screenshots/
 
 - **Кто:** тот же Chrome 158, но headless (`--headless=new`), плюс `spoof-macos.js`: JS-подмена UA, `platform`, экрана, DPR и `UNMASKED_RENDERER_WEBGL` под MacBook.
 - **Что сломано:** HTTP-заголовки говорят `HeadlessChrome`, Client Hints — Windows/Chromium, шрифты — windows-набор, голоса — Microsoft, WebGPU — `amd/gcn-5`, у восьми нативных функций `toString` не нативный.
-- **Зачем:** показать **класс** подмены «как у расширения/антидетекта»: значения совпадают с легендой, а окружение — нет.
+- **Зачем:** показать **класс** подмены «как у расширения/анти-детекта»: значения совпадают с легендой, а окружение — нет.
 
 ## Мобильный профиль (mobile)
 

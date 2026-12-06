@@ -9,6 +9,7 @@
 - [EFF Cover Your Tracks](https://coveryourtracks.eff.org/) — проверка уникальности отпечатка с объяснением методики.
 - [AmIUnique](https://amiunique.org/) — продольное исследование отпечатков (Inria).
 - [Pixelscan](https://pixelscan.net/) — чек-лист согласованности профиля (коммерческий сканер).
+- [whoer.net](https://whoer.net/) — заголовки, язык, часовой пояс; глубину поверхностей не показывает.
 - [Эксперименты](../experiments/README.md) — воспроизводимые измерения: пять стендов, сырые JSON, скрипты.
 
 ## Спецификации и документация API
@@ -28,7 +29,7 @@
 
 ## Исследования
 
-- P. Eckersley, «How Unique Is Your Web Browser?» (EFF, PETS 2010) — [browser-uniqueness.pdf](https://coveryourtracks.eff.org/static/browser-uniqueness.pdf): 83.6% уникальных, ≈18.1 бита энтропии у простого отпечатка.
+- P. Eckersley, «How Unique Is Your Web Browser?» (EFF, PETS 2010) — [browser-uniqueness.pdf](https://coveryourtracks.eff.org/static/browser-uniqueness.pdf): 83.6% наблюдавшихся браузеров с уникальным отпечатком, ≈18.1 бита энтропии у простого отпечатка.
 - K. Mowery, H. Shacham, «Pixel Perfect: Fingerprinting Canvas in HTML5» (W2SP 2012) — [canvas.pdf](https://hovav.net/ucsd/dist/canvas.pdf): восстановление текста и пиксельные различия canvas.
 - D. Fifield, S. Egelman, «Fingerprinting Web Users Through Font Metrics» (FC 2015) — [fontfp.pdf](https://www.bamsoftware.com/papers/fontfp.pdf): метрики шрифтов как самостоятельный канал.
 - AmIUnique (Inria) — [amiunique.org](https://amiunique.org/): как меняется отпечаток во времени.
@@ -40,6 +41,7 @@
 
 - [Fingerprint (FingerprintJS)](https://github.com/fingerprintjs/fingerprintjs) — открытая библиотека идентификации браузера; [fingerprint.com](https://fingerprint.com/).
 - [SEON](https://seon.io/), [Sift](https://sift.com/), [LexisNexis ThreatMetrix](https://risk.lexisnexis.com/products/threatmetrix) — антифрод-вендоры, которые продают device ID и риск-скоринг.
+- [DataDome](https://datadome.co/) — bot protection по поведению и отпечатку.
 
 ## Версии и даты
 

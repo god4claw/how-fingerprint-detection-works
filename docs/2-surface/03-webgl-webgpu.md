@@ -9,7 +9,7 @@ Canvas показывает, что получилось; WebGL — чем эт�
 `canvas.getContext('webgl')` или `'webgl2'` возвращает контекст. Из него читается:
 
 - `VERSION` и `SHADING_LANGUAGE_VERSION` — версии рантайма и GLSL;
-- `VENDOR` и `RENDERER` — в маскированном виде (`WebKit` / `WebKit WebGL` — старый вид; в свежих Chromium маскированное значение может выглядеть как `Google Inc. (AMD)`), а настоящие значения — через расширение `WEBGL_debug_renderer_info`: `UNMASKED_VENDOR_WEBGL` и `UNMASKED_RENDERER_WEBGL`;
+- `VENDOR` и `RENDERER` — маскированные (`WebKit` / `WebKit WebGL`), а настоящие значения — через расширение `WEBGL_debug_renderer_info`: `UNMASKED_VENDOR_WEBGL` (`Google Inc. (AMD)`) и `UNMASKED_RENDERER_WEBGL`;
 - `getSupportedExtensions()` — несколько десятков имён;
 - лимиты: `MAX_TEXTURE_SIZE`, `MAX_VIEWPORT_DIMS`, `MAX_RENDERBUFFER_SIZE`, `MAX_VERTEX_ATTRIBS`, `MAX_TEXTURE_IMAGE_UNITS`, `MAX_CUBE_MAP_TEXTURE_SIZE`, а в WebGL2 ещё `MAX_3D_TEXTURE_SIZE`, `MAX_ARRAY_TEXTURE_LAYERS`, `MAX_SAMPLES`, `MAX_COLOR_ATTACHMENTS`, `MAX_DRAW_BUFFERS`;
 - `getShaderPrecisionFormat()` — диапазон и точность `highp`/`mediump` в вершинном и фрагментном шейдере;

@@ -6,7 +6,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const files = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const outIdx = rawArgs.indexOf('--out');
+const outArg = outIdx >= 0 ? rawArgs[outIdx + 1] : null;
+const files = rawArgs.filter((a, i) => a !== '--out' && i !== outIdx + 1);
 if (files.length < 2) {
   console.error('usage: node compare.mjs raw/a.json raw/b.json [...]');
   process.exit(2);
@@ -78,7 +81,7 @@ for (const [label, pathOrFn, max] of ROWS) {
 }
 
 const md = lines.join('\n');
-const out = path.join(path.dirname(files[0]), 'summary.md');
+const out = outArg ? path.resolve(outArg) : path.join(path.dirname(files[0]), 'summary.md');
 const meta = stands.map((s) => `- **${s.name}**: ${s.browser.product}; ${s.config.spoof ? 'spoof=' + s.config.spoof : 'без подмены'}; ua=${s.config.ua || 'native'}; mobile=${s.config.mobile}; runs=${s.config.runs}`).join('\n');
 fs.writeFileSync(out, `# Сводка стендов\n\n${meta}\n\n${md}\n`);
 console.log(md);
