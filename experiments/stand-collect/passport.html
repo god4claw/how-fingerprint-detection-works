@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Паспорт профиля</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f5f7; color: #16181d;
+         font: 13px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { width: 1160px; margin: 0 auto; padding: 22px 24px 40px; }
+  h1 { font-size: 21px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 18px; color: #5b6270; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+       color: #6b7280; margin: 22px 0 8px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; background: #fff;
+          border: 1px solid #e3e6ea; border-radius: 8px; overflow: hidden; }
+  td { padding: 6px 10px; border-bottom: 1px solid #eef0f3; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.k { width: 300px; color: #5b6270; }
+  td.v { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px;
+         word-break: break-word; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { background: #eef2ff; border: 1px solid #dfe5ff; color: #26326b;
+          border-radius: 5px; padding: 1px 6px; font-size: 11.5px; }
+  .ok { color: #0f7b3f; font-weight: 600; }
+  .bad { color: #c02626; font-weight: 600; }
+  .check { padding: 7px 10px; border-bottom: 1px solid #eef0f3; display: flex; gap: 10px; }
+  .check:last-child { border-bottom: 0; }
+  .check .mark { width: 18px; flex: none; text-align: center; }
+  .check .name { flex: 1; }
+  .check .detail { color: #5b6270; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+  .summary { display: flex; gap: 20px; align-items: baseline; background: #fff;
+             border: 1px solid #e3e6ea; border-radius: 8px; padding: 12px 14px; margin-bottom: 6px; }
+  .summary b { font-size: 15px; }
+  .muted { color: #8a91a0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Паспорт профиля</h1>
+  <p class="sub">Что видит страница в этом браузере. Снято самим браузером через публичные API — без серверной части.</p>
+  <div id="report">снимаю данные…</div>
+</div>
+<script>
+(async () => {
+  try {
+    const src = await (await fetch('probe.js', { cache: 'no-store' })).text();
+    const d = await (0, eval)(src);
+    render(d);
+  } catch (e) {
+    document.getElementById('report').textContent = 'ошибка: ' + e;
+  }
+})();
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const row = (k, v) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`;
+const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+const brief = (v, n = 160) => {
+  if (v === undefined || v === null) return '—';
+  if (typeof v === 'object') v = JSON.stringify(v);
+  v = String(v);
+  return esc(v.length > n ? v.slice(0, n - 1) + '…' : v);
+};
+
+function table(rows) { return `<table>${rows.join('')}</table>`; }
+function section(title, rows) { return `<h2>${title}</h2>${table(rows)}`; }
+
+function render(d) {
+  const n = d.nav || {};
+  const ua = n.userAgent || '';
+  const brands = (n.userAgentData && n.userAgentData.brands) ? n.userAgentData.brands.map((b) => `${b.brand}/${b.version}`).join('  ') : '—';
+  const hev = (n.userAgentData && n.userAgentData.hev) || {};
+
+  const checks = runChecks(d);
+  const failed = checks.filter((c) => !c.ok).length;
+
+  let html = '';
+  html += `<div class="summary"><span>Проверок: <b>${checks.length}</b></span>
+    <span>Провалено: <b class="${failed ? 'bad' : 'ok'}">${failed}</b></span>
+    <span class="muted">простые проверки этого теста, а не вердикт вендора</span></div>`;
+
+  html += `<h2>Простые проверки</h2><table>${checks.map((c) => `
+    <div class="check"><div class="mark ${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✗'}</div>
+    <div class="name">${esc(c.name)}<div class="detail">${c.detail}</div></div></div>`).join('')}</table>`;
+
+  html += section('Заявленное: UA и Client Hints', [
+    row('User-Agent', brief(ua)),
+    row('UA-CH brands', brief(brands)),
+    row('UA-CH platform / platformVersion', brief((n.userAgentData && n.userAgentData.platform) + ' / ' + hev.platformVersion)),
+    row('UA-CH architecture / bitness / model / mobile', brief(`${hev.architecture} / ${hev.bitness} / ${hev.model || '—'} / ${n.userAgentData && n.userAgentData.mobile}`)),
+    row('navigator.platform / vendor', brief(`${n.platform} / ${n.vendor}`)),
+    row('hardwareConcurrency / deviceMemory', brief(`${n.hardwareConcurrency} / ${n.deviceMemory}`)),
+    row('languages', brief(JSON.stringify(n.languages))),
+    row('maxTouchPoints / webdriver', brief(`${n.maxTouchPoints} / ${n.webdriver}`)),
+  ]);
+
+  const s = d.screen || {};
+  html += section('Экран, окно, ввод', [
+    row('screen / avail', brief(`${s.width}×${s.height} / ${s.availWidth}×${s.availHeight}`)),
+    row('inner / outer', brief(`${s.innerWidth}×${s.innerHeight} / ${s.outerWidth}×${s.outerHeight}`)),
+    row('devicePixelRatio / colorDepth', brief(`${s.devicePixelRatio} / ${s.colorDepth}`)),
+    row('ориентация', brief(`${s.orientationType}`)),
+    row('медиазапросы', brief(`hover=${s.hover}, pointer fine=${s.pointer && s.pointer.fine}, coarse=${s.pointer && s.pointer.coarse}, color-gamut=${JSON.stringify(s.colorGamut)}, dark=${s.prefersColorScheme === 'dark'}`)),
+    row('голоса speechSynthesis', brief(`${get(d, 'nav.speechVoices.count')}`)),
+    row('mediaDevices', brief(`${get(d, 'nav.mediaDevices.count')} (${JSON.stringify(get(d, 'nav.mediaDevices.kinds'))})`)),
+  ]);
+
+  const c = d.canvas || {};
+  html += section('Canvas 2D', [
+    row('text 14px Arial — hash', brief(get(c, 'text.hash'), 40)),
+    row('geometry — hash', brief(get(c, 'geometry.hash'), 40)),
+    row('emoji — hash', brief(get(c, 'emoji.hash'), 40)),
+    row('measureText Arial 14', brief(JSON.stringify(get(c, 'sizes.arial14')))),
+  ]);
+
+  const gl = d.webgl1 || {};
+  const gl2 = d.webgl2 || {};
+  html += section('WebGL / WebGPU', [
+    row('WebGL VENDOR / RENDERER', brief(`${gl.vendor} / ${gl.renderer}`)),
+    row('UNMASKED_VENDOR / UNMASKED_RENDERER_WEBGL', brief(`${gl.unmaskedVendor} / ${gl.unmaskedRenderer}`)),
+    row('расширения: число / хеш', brief(`${gl.extensionCount} / ${gl.extensionsHash}`)),
+    row('MAX_TEXTURE_SIZE / MAX_SAMPLES (WebGL2)', brief(`${get(gl, 'params.MAX_TEXTURE_SIZE')} / ${get(gl2, 'params.MAX_SAMPLES')}`)),
+    row('WebGPU adapter.info', brief(get(d, 'nav.webgpu.info'))),
+    row('WebGPU features / maxTextureDimension2D', brief(`${get(d, 'nav.webgpu.featuresCount')} / ${get(d, 'nav.webgpu.limits.maxTextureDimension2D')}`)),
+  ]);
+
+  html += section('Аудио', [
+    row('OfflineAudioContext: hash / sampleRate', brief(`${get(d, 'audio.hash')} / ${get(d, 'audio.sampleRate')}`)),
+    row('AudioContext maxChannelCount / baseLatency', brief(`${get(d, 'audioLive.maxChannelCount')} / ${get(d, 'audioLive.baseLatency')}`)),
+  ]);
+
+  const f = d.fonts || {};
+  const chips = (f.detected || []).map((x) => `<span class="chip">${esc(x)}</span>`).join('');
+  html += `<h2>Шрифты: обнаружено ${f.detectedCount} из ${f.totalChecked} проверенных, хеш ${brief(f.measuredHash, 20)}</h2>
+    <div style="background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:10px"><div class="chips">${chips}</div></div>`;
+
+  html += section('Часовой пояс, локаль, хранилище', [
+    row('Intl timeZone / locale', brief(`${get(d, 'intl.timeZone')} / ${get(d, 'intl.locale')}`)),
+    row('дата / число / валюта', brief(`${get(d, 'intl.dateSample')} · ${get(d, 'intl.numberSample')} · ${get(d, 'intl.currencySample')}`)),
+    row('storage.quota', brief(`${Math.round((get(d, 'storage.quota') || 0) / 1048576)} MB`)),
+  ]);
+
+  const p = d.patch || {};
+  const nat = p.native || {};
+  const patched = Object.keys(nat).filter((k) => nat[k] === false);
+  html += section('Следы подмены: нативные функции', [
+    row('переопределено геттеров/методов', patched.length ? `<span class="bad">${patched.length}: ${esc(patched.join(', '))}</span>` : `<span class="ok">0</span>`),
+    row('window.chrome', brief(JSON.stringify(p.chromeKeys))),
+    row('cdc / automation артефакты', brief(JSON.stringify(p.cdcKeys))),
+    row('Error.stack', brief(p.errorStack)),
+  ]);
+
+  document.getElementById('report').innerHTML = html;
+}
+
+function runChecks(d) {
+  const n = d.nav || {};
+  const s = d.screen || {};
+  const ua = n.userAgent || '';
+  const chPlatform = (n.userAgentData && n.userAgentData.platform) || '';
+  const jsPlatform = n.platform || '';
+  const uaOS = /Windows/.test(ua) ? 'Windows'
+    : /Android/.test(ua) ? 'Android'
+    : /iPhone|iPad/.test(ua) ? 'iOS'
+    : /Macintosh|Mac OS X/.test(ua) ? 'macOS'
+    : /Linux/.test(ua) ? 'Linux' : '?';
+  const norm = (p) => (p === 'Mac' ? 'macOS' : p === 'Win' ? 'Windows' : p === 'iPhone' ? 'iOS' : p);
+  const expectedJsPlatform = { Windows: 'Win32', macOS: 'MacIntel', iOS: 'iPhone', Android: 'Linux armv8l', Linux: 'Linux x86_64' }[uaOS] || '';
+  const checks = [];
+  const add = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: esc(detail) });
+
+  add('UA ↔ UA-CH platform', !chPlatform || norm(chPlatform) === uaOS, `UA: ${uaOS} · UA-CH: ${chPlatform || '—'}`);
+
+  const jsOK = !expectedJsPlatform || jsPlatform === expectedJsPlatform || (uaOS === 'Android' && /Linux/.test(jsPlatform));
+  add('UA ↔ navigator.platform', jsOK, `ожидалось ${expectedJsPlatform || '—'} · получено ${jsPlatform}`);
+
+  const innerFits = (s.innerWidth || 0) <= (s.width || 0) && (s.innerHeight || 0) <= (s.height || 0);
+  add('окно помещается в экран', innerFits, `screen ${s.width}×${s.height} · inner ${s.innerWidth}×${s.innerHeight} · outer ${s.outerWidth}×${s.outerHeight}`);
+
+  const availOK = (s.availHeight || 0) <= (s.height || 0) && (s.availWidth || 0) <= (s.width || 0);
+  add('avail не больше экрана', availOK, `avail ${s.availWidth}×${s.availHeight} · screen ${s.width}×${s.height}`);
+
+  const renderer = String(get(d, 'webgl1.unmaskedRenderer') || '');
+  const backend = /D3D11|Direct3D/.test(renderer) ? 'Windows'
+    : /Metal/.test(renderer) ? 'macOS'
+    : /OpenGL/.test(renderer) ? 'Linux/macOS'
+    : /Vulkan/.test(renderer) ? 'Android/ChromeOS' : '?';
+  const backendOK = backend === '?' || backend === uaOS || (uaOS === 'macOS' && /Metal|OpenGL/.test(renderer)) || (uaOS === 'Linux' && backend === 'Linux/macOS');
+  add('бэкенд WebGL ↔ заявленная ОС', backendOK, `рендерер: ${renderer.slice(0, 70)} → ${backend} · UA: ${uaOS}`);
+
+  const gpuVendor = String(get(d, 'nav.webgpu.info.vendor') || '');
+  const glVendor = /NVIDIA/i.test(renderer) ? 'nvidia' : /AMD/i.test(renderer) ? 'amd' : /Apple/i.test(renderer) ? 'apple' : /Intel/i.test(renderer) ? 'intel' : '?';
+  const gpuOK = !gpuVendor || !glVendor || glVendor === '?' || gpuVendor === glVendor;
+  add('WebGPU ↔ WebGL: вендор GPU', gpuOK, `WebGL: ${glVendor} · WebGPU: ${gpuVendor || '—'}`);
+
+  const detected = (d.fonts && d.fonts.detected) || [];
+  const winMarkers = ['Segoe UI', 'Calibri', 'Cambria', 'Bahnschrift', 'Consolas'].filter((f) => detected.includes(f));
+  const macMarkers = ['Helvetica', 'Menlo', 'SF Pro Text', 'Monaco'].filter((f) => detected.includes(f));
+  const fontOS = winMarkers.length >= 2 ? 'Windows' : macMarkers.length >= 2 ? 'macOS' : '?';
+  add('набор шрифтов ↔ заявленная ОС', fontOS === '?' || fontOS === uaOS, `маркеры: ${winMarkers.join(', ') || '—'} · ${macMarkers.join(', ') || '—'} → ${fontOS} · UA: ${uaOS}`);
+
+  const voices = ((d.nav && d.nav.speechVoices) || {}).sample || [];
+  const voiceText = voices.join(' ');
+  const voiceOK = uaOS !== 'macOS' && uaOS !== 'iOS' ? true : !/Microsoft/i.test(voiceText);
+  add('голоса ОС ↔ заявленная ОС', voiceOK, `пример: ${voiceText.slice(0, 70)}`);
+
+  const native = (d.patch && d.patch.native) || {};
+  const patched = Object.keys(native).filter((k) => native[k] === false);
+  add('нет переопределённых нативных функций', patched.length === 0, patched.length ? `переопределено: ${patched.join(', ')}` : 'все проверенные функции нативные');
+
+  return checks;
+}
+</script>
+</body>
+</html>
