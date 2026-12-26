@@ -49,6 +49,7 @@
 - **[Эксперименты](../experiments/README.md)** — воспроизводимые измерения: пять стендов, сырые JSON, скрипты, «паспорт профиля».
 - **[Скриншоты](../screenshots/README.md)** — как сняты, что замазано, чем отличаются стенды.
 - **[Лицензия](../LICENSE)** — CC BY 4.0.
+- **Соседние разборы** — [как антифрод детектит прокси](https://github.com/god4claw/how-proxy-detection-works) · [как работает антидетект-браузер](https://github.com/god4claw/how-antidetect-browser-works).
 
 ---
 
